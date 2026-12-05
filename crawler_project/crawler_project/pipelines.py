@@ -1,13 +1,30 @@
-# Define your item pipelines here
-#
-# Don't forget to add your pipeline to the ITEM_PIPELINES setting
-# See: https://docs.scrapy.org/en/latest/topics/item-pipeline.html
+from elasticsearch import Elasticsearch
+from datetime import datetime, timezone
 
 
-# useful for handling different item types with a single interface
-from itemadapter import ItemAdapter
+class ElasticsearchPipeline:
 
+    def open_spider(self, spider):
+        self.es = Elasticsearch("http://localhost:9200")
 
-class CrawlerProjectPipeline:
-    def process_item(self, item):
+    def process_item(self, item, spider):
+        price = float(item["price"].replace("£", ""))
+
+        document = {
+            "title": item["title"],
+            "price": price,
+            "availability": item["availability"].strip(),
+            "url": item["url"],
+            "crawled_at": datetime.now(timezone.utc)
+        }
+
+        self.es.index(
+            index="books",
+            id=item["url"],
+            document=document
+        )
+
         return item
+
+    def close_spider(self, spider):
+        self.es.close()
