@@ -1,13 +1,10 @@
-# Define here the models for your scraped items
-#
-# See documentation in:
-# https://docs.scrapy.org/en/latest/topics/items.html
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
 class CrawlerProjectItem:
-    # define the fields for your item here like:
-    # name: str | None = None
-    pass
+    url: str
+    title: str
+    price: str
+    availability: str

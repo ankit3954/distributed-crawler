@@ -40,3 +40,21 @@ class ConsistentHash:
             index = 0
 
         return self.ring_map[self.ring[index]]
+
+    def remove_worker(self, worker):
+        positions_to_remove = [
+            position
+            for position, owner in self.ring_map.items()
+            if owner == worker
+        ]
+
+        for position in positions_to_remove:
+            del self.ring_map[position]
+
+        positions_to_remove = set(positions_to_remove)
+
+        self.ring = [
+            position
+            for position in self.ring
+            if position not in positions_to_remove
+        ]
